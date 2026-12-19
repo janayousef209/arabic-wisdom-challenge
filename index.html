@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تحدي الآباء والبنات — ثانوية خديجة بنت خويلد</title>
+  <style>
+    :root {
+      --navy: #14284b;
+      --navy-dark: #0c1830;
+      --gold: #d4a843;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --ok: #15803d;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; font-family: "Tahoma", "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--navy-dark), var(--navy) 240px, var(--bg) 240px);
+      min-height: 100vh;
+      color: #111827;
+      padding: 16px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    header {
+      color: #fff;
+      text-align: center;
+      padding: 12px 8px 22px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    header p { margin: 0; color: #dbeafe; font-size: 0.95rem; }
+    .avatars {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 14px;
+    }
+    .avatar-box {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(12, 24, 48, 0.14);
+      margin-bottom: 14px;
+    }
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .pill {
+      background: #eef2ff;
+      color: var(--navy);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .q-type {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .q-text { font-size: 1.2rem; font-weight: bold; margin: 0 0 14px; line-height: 1.6; }
+    .opts { display: grid; gap: 10px; }
+    button.opt {
+      text-align: right;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button.opt:hover:not(:disabled) { border-color: var(--navy); background: #f8fafc; }
+    button.opt.correct { border-color: var(--ok); background: #dcfce7; color: #14532d; font-weight: bold; }
+    button.opt.wrong { border-color: var(--err); background: #fee2e2; color: #7f1d1d; }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      display: none;
+      line-height: 1.6;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-gold { background: var(--gold); color: #111827; }
+    .btn-soft { background: #e2e8f0; color: #0f172a; }
+    .upload-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 0.88rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .status-ok { color: var(--ok); font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>تحدي الآباء والبنات</h1>
+      <p>ثانوية خديجة بنت خويلد — نسخة تجربة الحكم الصوتية (10 حِكم)</p>
+      <div class="avatars">
+        <div class="avatar-box">
+          <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="12" r="7" fill="#fcd34d"/>
+            <path d="M8 36c0-7 5-12 12-12s12 5 12 12" fill="#1e3a8a"/>
+          </svg>
+          <span>فريق الآباء</span>
+        </div>
+        <div class="avatar-box">
+          <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="12" r="7" fill="#fde68a"/>
+            <path d="M9 36c0-7 5-12 11-12s11 5 11 12" fill="#14284b"/>
+            <path d="M12 10c2-5 14-5 16 0" fill="#0f172a"/>
+          </svg>
+          <span>فريق البنات</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="hud">
+        <span class="pill" id="qCounter">السؤال 1 من 10</span>
+        <span class="pill" id="scoreBox">النقاط: 0</span>
+        <span class="pill" id="timerBox">الوقت: 20 ث</span>
+      </div>
+
+      <div id="quizArea">
+        <div class="q-type" id="qType">حكمة وصوت</div>
+        <p class="q-text" id="qText"></p>
+        <div class="opts" id="opts"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="actions">
+          <button class="btn btn-soft" id="replayBtn" type="button">إعادة تشغيل صوت الحكمة</button>
+          <button class="btn btn-primary" id="nextBtn" type="button" disabled>السؤال التالي</button>
+        </div>
+      </div>
+
+      <div id="endArea" style="display:none; text-align:center;">
+        <h2>انتهت التجربة!</h2>
+        <p id="finalScore" style="font-size:1.2rem; font-weight:bold;"></p>
+        <button class="btn btn-gold" id="restartBtn" type="button">إعادة اللعب</button>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button class="btn btn-soft" id="toggleUploadBtn" type="button">إدارة / تجربة ملفات MP3 للحكم</button>
+        <div class="upload-panel" id="uploadPanel"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wisdomQuestions = [
+      { id: 1, quote: "اطلبوا العلم من المهد إلى اللحد", q: "ما المعنى المقصود من هذه الحكمة؟", opts: ["التعلم مستمر مدى الحياة", "الدراسة تقتصر على المدرسة فقط", "العلم يبدأ بعد التخرج"], ans: 0 },
+      { id: 2, quote: "من سار على الدرب وصل", q: "بماذا يتحقق الوصول للهدف بحسب المثل؟", opts: ["بالاستمرار والمثابرة", "بالحظ وحده", "بتأجيل العمل"], ans: 0 },
+      { id: 3, quote: "من جدّ وجد ومن زرع حصد", q: "ما العلاقة بين الجهد والنتيجة؟", opts: ["النتيجة ثمرة العمل الجاد", "النجاح لا يحتاج تعباً", "الحصاد قبل الزرع"], ans: 0 },
+      { id: 4, quote: "خير الكلام ما قلّ ودلّ", q: "ما صفة الكلام الأفضل في هذه الحكمة؟", opts: ["الإيجاز الواضح المفيد", "الإطالة بلا معنى", "الصمت الدائم في كل موقف"], ans: 0 },
+      { id: 5, quote: "الوقت كالسيف إن لم تقطعه قطعك", q: "ماذا يعلّمنا هذا المثل عن الوقت؟", opts: ["استثماره قبل فواته", "إهماله حتى يتراكم", "تأجيل المهام دائماً"], ans: 0 },
+      { id: 6, quote: "الصبر مفتاح الفرج", q: "ما دور الصبر عند الشدائد؟", opts: ["يفتح باب الحل والراحة", "يزيد المشكلة تعقيداً", "يمنع التفكير"], ans: 0 },
+      { id: 7, quote: "سرّك أسيرك فإذا تكلمت به صرت أسيره", q: "متى يصبح السر خطراً على صاحبه؟", opts: ["عند إفشائه للآخرين", "عند كتمانه بأمانة", "عند تدوينه لنفسك"], ans: 0 },
+      { id: 8, quote: "لا تقل حتى تفكّر ولا تعمل حتى تتدبّر", q: "ما السلوك الذي تدعو إليه الحكمة؟", opts: ["التروي قبل القول والفعل", "الاندفاع السريع", "تقليد الآخرين دون وعي"], ans: 0 },
+      { id: 9, quote: "إذا كان الكلام من فضة فالسكوت من ذهب", q: "متى يُفضّل السكوت في هذه الحكمة؟", opts: ["حين يكون الصمت أجدى وأسلم", "في كل المواقف التعليمية", "عند الحاجة للشرح"], ans: 0 },
+      { id: 10, quote: "لسانك حصانك إن صنته صانك", q: "ماذا يعني صون اللسان؟", opts: ["حفظه من الأذى والزلل", "عدم التحدث مطلقاً", "رفع الصوت لإثبات الرأي"], ans: 0 }
+    ];
+
+    const uploadedAudios = {};
+    let idx = 0, score = 0, timeLeft = 20, timer = null, answered = false, currentAudio = null;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq, dur = 0.16) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.value = freq;
+      gain.gain.value = 0.08;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    }
+
+    function stopCurrentAudio() {
+      if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function playWisdomAudio(item) {
+      stopCurrentAudio();
+      const src = uploadedAudios[item.id] || `h${item.id}.mp3`;
+      const audio = new Audio(src);
+      currentAudio = audio;
+      audio.play().catch(() => {
+        if ("speechSynthesis" in window) {
+          const u = new SpeechSynthesisUtterance(item.quote);
+          u.lang = "ar-SA";
+          u.rate = 0.88;
+          window.speechSynthesis.speak(u);
+        }
+      });
+    }
+
+    function renderQuestion() {
+      answered = false;
+      clearInterval(timer);
+      timeLeft = 20;
+      const item = wisdomQuestions[idx];
+      document.getElementById("qCounter").textContent = `السؤال ${idx + 1} من ${wisdomQuestions.length}`;
+      document.getElementById("timerBox").textContent = `الوقت: ${timeLeft} ث`;
+      document.getElementById("qText").textContent = `«${item.quote}» — ${item.q}`;
+      document.getElementById("feedback").style.display = "none";
+      document.getElementById("nextBtn").disabled = true;
+      document.getElementById("nextBtn").textContent = idx === wisdomQuestions.length - 1 ? "إنهاء التجربة" : "السؤال التالي";
+
+      const optsEl = document.getElementById("opts");
+      optsEl.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.type = "button";
+        b.textContent = opt;
+        b.onclick = () => choose(i, b);
+        optsEl.appendChild(b);
+      });
+
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timerBox").textContent = `الوقت: ${timeLeft} ث`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          if (!answered) choose(-1, null);
+        }
+      }, 1000);
+    }
+
+    function choose(i, btn) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timer);
+      const item = wisdomQuestions[idx];
+      const buttons = document.querySelectorAll("button.opt");
+      buttons.forEach((b, bi) => {
+        b.disabled = true;
+        if (bi === item.ans) b.classList.add("correct");
+      });
+
+      const fb = document.getElementById("feedback");
+      fb.style.display = "block";
+      if (i === item.ans) {
+        score += 10;
+        beep(660, 0.18);
+        fb.innerHTML = `<strong>أحسنتِ!</strong> جاري تشغيل صوت الحكمة: <em>${item.quote}</em>`;
+        playWisdomAudio(item);
+      } else {
+        beep(220, 0.25);
+        fb.innerHTML = `<strong>غير صحيحة.</strong> الإجابة الصحيحة: <strong>${item.opts[item.ans]}</strong>`;
+      }
+      document.getElementById("scoreBox").textContent = `النقاط: ${score}`;
+      document.getElementById("nextBtn").disabled = false;
+    }
+
+    function buildUploadPanel() {
+      const panel = document.getElementById("uploadPanel");
+      panel.innerHTML = "";
+      wisdomQuestions.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "upload-row";
+        const label = document.createElement("span");
+        label.textContent = `h${item.id}.mp3 — ${item.quote}`;
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "audio/mpeg,audio/mp3,audio/*";
+        input.onchange = () => {
+          if (input.files && input.files[0]) {
+            uploadedAudios[item.id] = URL.createObjectURL(input.files[0]);
+            label.innerHTML = `h${item.id}.mp3 — ${item.quote} <span class="status-ok">(مربوط)</span>`;
+          }
+        };
+        row.appendChild(label);
+        row.appendChild(input);
+        panel.appendChild(row);
+      });
+    }
+
+    document.getElementById("replayBtn").onclick = () => playWisdomAudio(wisdomQuestions[idx]);
+    document.getElementById("nextBtn").onclick = () => {
+      stopCurrentAudio();
+      if (idx < wisdomQuestions.length - 1) {
+        idx++;
+        renderQuestion();
+      } else {
+        document.getElementById("quizArea").style.display = "none";
+        document.getElementById("endArea").style.display = "block";
+        document.getElementById("finalScore").textContent = `مجموع نقاطك: ${score} من ${wisdomQuestions.length * 10}`;
+      }
+    };
+    document.getElementById("restartBtn").onclick = () => {
+      idx = 0; score = 0;
+      document.getElementById("scoreBox").textContent = "النقاط: 0";
+      document.getElementById("endArea").style.display = "none";
+      document.getElementById("quizArea").style.display = "block";
+      renderQuestion();
+    };
+    document.getElementById("toggleUploadBtn").onclick = () => {
+      const p = document.getElementById("uploadPanel");
+      p.style.display = p.style.display === "block" ? "none" : "block";
+    };
+
+    buildUploadPanel();
+    renderQuestion();
+  </script>
+</body>
+</html>
