@@ -127,7 +127,7 @@
       margin-top: 8px;
     }
 
-    /* قسم إضافة صوت البنت قبل البدء */
+    /* قسم إضافة صوت الحكمة قبل البدء */
     .voice-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -145,7 +145,7 @@
     .voice-grid {
       display: none;
       margin-top: 14px;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 10px;
     }
     .voice-grid.open { display: grid; }
@@ -217,9 +217,14 @@
       border-radius: 999px;
       padding: 10px 16px;
       text-align: center;
-      min-width: 92px;
+      min-width: 112px;
+    }
+    .timer-ring.reciting {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
     }
     .timer-num { font-size: 1.4rem; font-weight: 800; color: #fef08a; }
+    .timer-ring.reciting .timer-num { color: #7dd3fc; }
     .timer-label { font-size: 0.72rem; color: var(--muted); }
 
     .meta-row {
@@ -259,13 +264,18 @@
       color: #fde68a;
     }
 
-    .voice-play-row {
-      margin-top: 14px;
+    .recite-banner {
       display: none;
-      align-items: center;
-      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 0.92rem;
+      font-weight: 600;
     }
-    .voice-play-row.visible { display: flex; }
+    .recite-banner.active { display: block; }
 
     .options {
       display: grid;
@@ -322,7 +332,7 @@
     <section id="startScreen">
       <span class="school-tag">ثانوية خديجة بنت خويلد</span>
       <h1>تحدي الحكمة واللغة العربية</h1>
-      <p style="color: var(--muted); margin-top: 6px;">اكتبا أسماء المتنافستين، ويمكنكِ إضافة تسجيلات صوت البنت قبل البدء (10 حكم ناقصة كلمة + 10 أسئلة لغة عربية).</p>
+      <p style="color: var(--muted); margin-top: 6px;">اكتبا أسماء المتنافستين، ويمكنكِ رفع صوت الحكمة قبل البدء ليُشغَّل لوحده بعد اختيار الجواب مع وقت لقول الحكمة.</p>
 
       <div class="players-setup">
         <div class="player-card">
@@ -337,12 +347,12 @@
         </div>
       </div>
 
-      <!-- إضافة ملفات صوت البنت قبل البدء -->
+      <!-- إضافة ملفات صوت الحكمة قبل البدء -->
       <div class="voice-box">
         <div class="voice-head">
           <div>
-            <strong>إضافة صوت البنت القارئة (اختياري قبل البدء)</strong>
-            <div style="color: var(--muted); font-size: 0.85rem;">ارفعي ملفاتكِ الصوتية هنا — لا يوجد أي صوت قراءة آلي في اللعبة.</div>
+            <strong>إضافة صوت الحكمة (اختياري قبل البدء)</strong>
+            <div style="color: var(--muted); font-size: 0.85rem;">أصوات الصح والخطأ جاهزة من عندي — ارفعي صوت الحكمة فقط ليشتغل بعد الجواب.</div>
           </div>
           <button class="btn btn-secondary" id="toggleVoiceBtn" type="button">فتح خانات الصوت</button>
         </div>
@@ -363,9 +373,9 @@
           </div>
         </div>
 
-        <div class="timer-ring">
+        <div class="timer-ring" id="timerRing">
           <div class="timer-num" id="timerNum">10</div>
-          <div class="timer-label">ثانية</div>
+          <div class="timer-label" id="timerLabel">ثانية للإجابة</div>
         </div>
 
         <div class="score-box" id="p2Box">
@@ -385,10 +395,7 @@
       <div class="question-card">
         <span class="category" id="qCategory">أكمل الحكمة</span>
         <div class="question-text" id="qText"></div>
-        <div class="voice-play-row" id="voicePlayRow">
-          <button class="btn btn-secondary" id="playReaderBtn" type="button">▶ تشغيل صوت البنت</button>
-          <span style="color: var(--muted); font-size: 0.85rem;" id="voiceHint"></span>
-        </div>
+        <div class="recite-banner" id="reciteBanner">🎙️ وقت قول الحكمة — استمعي لصوت الحكمة قبل الانتقال...</div>
       </div>
 
       <div class="options" id="optionsBox"></div>
@@ -433,49 +440,36 @@
 
     const questions = [
       // 10 حكم عربية ناقصة كلمة
-      { id: 1, category: "أكمل الحكمة", text: "اطلبوا العلم من المهد إلى [BLANK]", opts: ["اللحد", "السفر", "البيت", "الفجر"], ans: 0 },
-      { id: 2, category: "أكمل الحكمة", text: "من سار على الدرب [BLANK]", opts: ["وصل", "تأخر", "توقف", "احتار"], ans: 0 },
-      { id: 3, category: "أكمل الحكمة", text: "من جدّ وجد ومن زرع [BLANK]", opts: ["حصد", "نام", "خسر", "انتظر"], ans: 0 },
-      { id: 4, category: "أكمل الحكمة", text: "خير الكلام ما قلّ [BLANK]", opts: ["ودلّ", "وطال", "وضاع", "وعلا"], ans: 0 },
-      { id: 5, category: "أكمل الحكمة", text: "الوقت كالسيف إن لم تقطعه [BLANK]", opts: ["قطعك", "حفظك", "أكرمك", "أفادك"], ans: 0 },
-      { id: 6, category: "أكمل الحكمة", text: "الصبر مفتاح [BLANK]", opts: ["الفرج", "الندم", "الكسل", "العجلة"], ans: 0 },
-      { id: 7, category: "أكمل الحكمة", text: "سرّك أسيرك فإذا تكلمت به صرت [BLANK]", opts: ["أسيره", "سيده", "حارسه", "شاهدَه"], ans: 0 },
-      { id: 8, category: "أكمل الحكمة", text: "لا تقل حتى تفكّر ولا تعمل حتى [BLANK]", opts: ["تتدبّر", "تتعب", "تنسى", "تملّ"], ans: 0 },
-      { id: 9, category: "أكمل الحكمة", text: "إذا كان الكلام من فضة فالسكوت من [BLANK]", opts: ["ذهب", "حجر", "ماء", "نحاس"], ans: 0 },
-      { id: 10, category: "أكمل الحكمة", text: "لسانك حصانك إن صنته [BLANK]", opts: ["صانك", "أثقلك", "أغضبك", "أبعدك"], ans: 0 },
+      { id: 1, isProverb: true, category: "أكمل الحكمة", text: "اطلبوا العلم من المهد إلى [BLANK]", opts: ["اللحد", "السفر", "البيت", "الفجر"], ans: 0 },
+      { id: 2, isProverb: true, category: "أكمل الحكمة", text: "من سار على الدرب [BLANK]", opts: ["وصل", "تأخر", "توقف", "احتار"], ans: 0 },
+      { id: 3, isProverb: true, category: "أكمل الحكمة", text: "من جدّ وجد ومن زرع [BLANK]", opts: ["حصد", "نام", "خسر", "انتظر"], ans: 0 },
+      { id: 4, isProverb: true, category: "أكمل الحكمة", text: "خير الكلام ما قلّ [BLANK]", opts: ["ودلّ", "وطال", "وضاع", "وعلا"], ans: 0 },
+      { id: 5, isProverb: true, category: "أكمل الحكمة", text: "الوقت كالسيف إن لم تقطعه [BLANK]", opts: ["قطعك", "حفظك", "أكرمك", "أفادك"], ans: 0 },
+      { id: 6, isProverb: true, category: "أكمل الحكمة", text: "الصبر مفتاح [BLANK]", opts: ["الفرج", "الندم", "الكسل", "العجلة"], ans: 0 },
+      { id: 7, isProverb: true, category: "أكمل الحكمة", text: "سرّك أسيرك فإذا تكلمت به صرت [BLANK]", opts: ["أسيره", "سيده", "حارسه", "شاهدَه"], ans: 0 },
+      { id: 8, isProverb: true, category: "أكمل الحكمة", text: "لا تقل حتى تفكّر ولا تعمل حتى [BLANK]", opts: ["تتدبّر", "تتعب", "تنسى", "تملّ"], ans: 0 },
+      { id: 9, isProverb: true, category: "أكمل الحكمة", text: "إذا كان الكلام من فضة فالسكوت من [BLANK]", opts: ["ذهب", "حجر", "ماء", "نحاس"], ans: 0 },
+      { id: 10, isProverb: true, category: "أكمل الحكمة", text: "لسانك حصانك إن صنته [BLANK]", opts: ["صانك", "أثقلك", "أغضبك", "أبعدك"], ans: 0 },
 
       // 10 أسئلة سهلة للغة العربية
-      { id: 11, category: "مرادفات وأضداد", text: "ما مرادف كلمة «المجد»؟", opts: ["العزة والرفعة", "الكسل", "البخل", "التردد"], ans: 0 },
-      { id: 12, category: "مرادفات وأضداد", text: "ما ضد كلمة «الوفاء»؟", opts: ["الصدق", "الغدر", "الكرم", "الشجاعة"], ans: 1 },
-      { id: 13, category: "مرادفات وأضداد", text: "ما مرادف كلمة «يستكين»؟", opts: ["يهدأ ويخضع", "يغضب", "يسرع", "يبتعد"], ans: 0 },
-      { id: 14, category: "مرادفات وأضداد", text: "ما ضد كلمة «الإسراف»؟", opts: ["التبذير", "الاعتدال", "العطاء", "الإكثار"], ans: 1 },
-      { id: 15, category: "إملاء", text: "أي الكلمات التالية مكتوبة إملائيًا بشكل صحيح؟", opts: ["امرؤ", "امرء", "امرئُ (في حالة الرفع)", "إمرؤ"], ans: 0 },
-      { id: 16, category: "إملاء", text: "تُكتب الهمزة في كلمة «سماء» متطرفة على السطر لأنها:", opts: ["مسبوقة بألف مد", "مفتوحة", "مضمومة", "مسبوقة بكسرة"], ans: 0 },
-      { id: 17, category: "علامات الترقيم", text: "أي جملة تحوي علامة ترقيم صحيحة؟", opts: ["ما أجمل اللغة العربية!", "ما أجمل اللغة العربية؟", "ما أجمل اللغة العربية،", "ما أجمل اللغة العربية؛"], ans: 0 },
-      { id: 18, category: "نحو خفيف", text: "في جملة «قرأتُ القصّةَ»، ما إعراب «القصّةَ»؟", opts: ["فاعل مرفوع", "مفعول به منصوب", "مبتدأ مرفوع", "خبر مرفوع"], ans: 1 },
-      { id: 19, category: "نحو خفيف", text: "«الطالباتُ مجتهداتٌ» — نوع الخبر هنا:", opts: ["مفرد", "جملة اسمية", "جملة فعلية", "شبه جملة"], ans: 0 },
-      { id: 20, category: "نحو خفيف", text: "أي كلمة تُعدّ من الأسماء الخمسة؟", opts: ["أخوك", "قلمك", "كتابك", "بيتك"], ans: 0 }
+      { id: 11, isProverb: false, category: "مرادفات وأضداد", text: "ما مرادف كلمة «المجد»؟", opts: ["العزة والرفعة", "الكسل", "البخل", "التردد"], ans: 0 },
+      { id: 12, isProverb: false, category: "مرادفات وأضداد", text: "ما ضد كلمة «الوفاء»؟", opts: ["الصدق", "الغدر", "الكرم", "الشجاعة"], ans: 1 },
+      { id: 13, isProverb: false, category: "مرادفات وأضداد", text: "ما مرادف كلمة «يستكين»؟", opts: ["يهدأ ويخضع", "يغضب", "يسرع", "يبتعد"], ans: 0 },
+      { id: 14, isProverb: false, category: "مرادفات وأضداد", text: "ما ضد كلمة «الإسراف»؟", opts: ["التبذير", "الاعتدال", "العطاء", "الإكثار"], ans: 1 },
+      { id: 15, isProverb: false, category: "إملاء", text: "أي الكلمات التالية مكتوبة إملائيًا بشكل صحيح؟", opts: ["امرؤ", "امرء", "امرئُ (في حالة الرفع)", "إمرؤ"], ans: 0 },
+      { id: 16, isProverb: false, category: "إملاء", text: "تُكتب الهمزة في كلمة «سماء» متطرفة على السطر لأنها:", opts: ["مسبوقة بألف مد", "مفتوحة", "مضمومة", "مسبوقة بكسرة"], ans: 0 },
+      { id: 17, isProverb: false, category: "علامات الترقيم", text: "أي جملة تحوي علامة ترقيم صحيحة؟", opts: ["ما أجمل اللغة العربية!", "ما أجمل اللغة العربية؟", "ما أجمل اللغة العربية،", "ما أجمل اللغة العربية؛"], ans: 0 },
+      { id: 18, isProverb: false, category: "نحو خفيف", text: "في جملة «قرأتُ القصّةَ»، ما إعراب «القصّةَ»؟", opts: ["فاعل مرفوع", "مفعول به منصوب", "مبتدأ مرفوع", "خبر مرفوع"], ans: 1 },
+      { id: 19, isProverb: false, category: "نحو خفيف", text: "«الطالباتُ مجتهداتٌ» — نوع الخبر هنا:", opts: ["مفرد", "جملة اسمية", "جملة فعلية", "شبه جملة"], ans: 0 },
+      { id: 20, isProverb: false, category: "نحو خفيف", text: "أي كلمة تُعدّ من الأسماء الخمسة؟", opts: ["أخوك", "قلمك", "كتابك", "بيتك"], ans: 0 }
     ];
 
-    const customReaderAudios = {};
-    let customCorrectAudio = null;
-    let customWrongAudio = null;
-    let activeReaderAudio = null;
+    const customProverbAudios = {};
+    let activeProverbAudio = null;
 
-    // بناء خانات رفع الصوت قبل البدء
+    // بناء خانات رفع صوت الحكم الـ 10 قبل البدء
     const voiceGrid = document.getElementById("voiceGrid");
-
-    const extraCard = document.createElement("div");
-    extraCard.className = "voice-item";
-    extraCard.innerHTML = `
-      <label>صوت إجابة صحيحة (اختياري)</label>
-      <input type="file" accept="audio/*" id="correctAudioInput" />
-      <label style="margin-top: 8px;">صوت إجابة خاطئة (اختياري)</label>
-      <input type="file" accept="audio/*" id="wrongAudioInput" />
-    `;
-    voiceGrid.appendChild(extraCard);
-
-    questions.slice(0, 10).forEach((q) => {
+    questions.filter((q) => q.isProverb).forEach((q) => {
       const card = document.createElement("div");
       card.className = "voice-item";
       const label = document.createElement("label");
@@ -485,7 +479,7 @@
       input.accept = "audio/*";
       input.onchange = () => {
         if (input.files && input.files[0]) {
-          customReaderAudios[q.id] = URL.createObjectURL(input.files[0]);
+          customProverbAudios[q.id] = URL.createObjectURL(input.files[0]);
           label.innerHTML = `صوت الحكمة ${q.id} <span class="tag-ok">✓ مرفوع</span>`;
         }
       };
@@ -494,22 +488,12 @@
       voiceGrid.appendChild(card);
     });
 
-    document.getElementById("correctAudioInput").onchange = (e) => {
-      if (e.target.files && e.target.files[0]) customCorrectAudio = URL.createObjectURL(e.target.files[0]);
-    };
-    document.getElementById("wrongAudioInput").onchange = (e) => {
-      if (e.target.files && e.target.files[0]) customWrongAudio = URL.createObjectURL(e.target.files[0]);
-    };
     document.getElementById("toggleVoiceBtn").onclick = () => {
       voiceGrid.classList.toggle("open");
     };
 
+    // أصوات الصح والخطأ من عندي فقط
     function playResultSound(isCorrect) {
-      const customUrl = isCorrect ? customCorrectAudio : customWrongAudio;
-      if (customUrl) {
-        new Audio(customUrl).play().catch(() => {});
-        return;
-      }
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
@@ -531,10 +515,10 @@
       } catch (_) {}
     }
 
-    function stopReaderAudio() {
-      if (activeReaderAudio) {
-        activeReaderAudio.pause();
-        activeReaderAudio = null;
+    function stopProverbAudio() {
+      if (activeProverbAudio) {
+        activeProverbAudio.pause();
+        activeProverbAudio = null;
       }
     }
 
@@ -544,13 +528,15 @@
     let turn = 0;
     let timeLeft = 10;
     let timerId = null;
-    let advanceTimeout = null;
+    let reciteTimerId = null;
+    let delayAudioTimeout = null;
     let locked = false;
 
-    function clearTimers() {
+    function clearAllTimers() {
       clearInterval(timerId);
-      clearTimeout(advanceTimeout);
-      stopReaderAudio();
+      clearInterval(reciteTimerId);
+      clearTimeout(delayAudioTimeout);
+      stopProverbAudio();
     }
 
     function updateScoresUI() {
@@ -568,7 +554,7 @@
     }
 
     function renderQuestion() {
-      clearTimers();
+      clearAllTimers();
       locked = false;
       timeLeft = 10;
 
@@ -576,19 +562,14 @@
       document.getElementById("qCounter").textContent = `السؤال ${qIndex + 1} من ${questions.length}`;
       document.getElementById("qCategory").textContent = item.category;
       document.getElementById("qText").innerHTML = formatQuestionText(item.text);
+
+      const ring = document.getElementById("timerRing");
+      ring.classList.remove("reciting");
       document.getElementById("timerNum").textContent = timeLeft;
+      document.getElementById("timerLabel").textContent = "ثانية للإجابة";
+      document.getElementById("reciteBanner").classList.remove("active");
       document.getElementById("statusText").textContent = `دور ${players[turn]} — اختاري خلال 10 ثوانٍ.`;
       updateScoresUI();
-
-      const voiceRow = document.getElementById("voicePlayRow");
-      const voiceHint = document.getElementById("voiceHint");
-      if (customReaderAudios[item.id]) {
-        voiceRow.classList.add("visible");
-        voiceHint.textContent = "تم ربط صوت القراءة لهذه الحكمة";
-      } else {
-        voiceRow.classList.remove("visible");
-        voiceHint.textContent = "";
-      }
 
       const optsBox = document.getElementById("optionsBox");
       optsBox.innerHTML = "";
@@ -614,19 +595,10 @@
           document.getElementById("qText").innerHTML = formatQuestionText(item.text, item.opts[item.ans]);
           playResultSound(false);
           document.getElementById("statusText").textContent = `انتهى الوقت! الإجابة الصحيحة: ${item.opts[item.ans]}`;
-          scheduleNext();
+          startReciteOrNext(item);
         }
       }, 1000);
     }
-
-    document.getElementById("playReaderBtn").onclick = () => {
-      const item = questions[qIndex];
-      const url = customReaderAudios[item.id];
-      if (!url) return;
-      stopReaderAudio();
-      activeReaderAudio = new Audio(url);
-      activeReaderAudio.play().catch(() => {});
-    };
 
     function handleAnswer(chosen, btn) {
       if (locked) return;
@@ -652,23 +624,75 @@
       }
 
       updateScoresUI();
-      scheduleNext();
+      startReciteOrNext(item);
     }
 
-    function scheduleNext() {
-      advanceTimeout = setTimeout(() => {
-        qIndex++;
-        turn = (turn + 1) % 2;
-        if (qIndex < questions.length) {
-          renderQuestion();
-        } else {
-          showResults();
-        }
-      }, 1600);
+    function startReciteOrNext(item) {
+      const audioUrl = item.isProverb ? customProverbAudios[item.id] : null;
+      if (!audioUrl) {
+        delayAudioTimeout = setTimeout(advanceQuestion, 1600);
+        return;
+      }
+
+      // تشغيل صوت الحكمة لوحده بعد انتهاء صوت الصح/الخطأ بلحظة بسيطة
+      delayAudioTimeout = setTimeout(() => {
+        const audio = new Audio(audioUrl);
+        activeProverbAudio = audio;
+
+        let reciteSeconds = 6;
+        const ring = document.getElementById("timerRing");
+        ring.classList.add("reciting");
+        document.getElementById("timerLabel").textContent = "وقت قول الحكمة";
+        document.getElementById("reciteBanner").classList.add("active");
+
+        const syncCountdown = () => {
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            reciteSeconds = Math.max(3, Math.ceil(audio.duration));
+          }
+          document.getElementById("timerNum").textContent = reciteSeconds;
+        };
+
+        syncCountdown();
+        audio.addEventListener("loadedmetadata", syncCountdown, { once: true });
+
+        reciteTimerId = setInterval(() => {
+          reciteSeconds--;
+          document.getElementById("timerNum").textContent = Math.max(0, reciteSeconds);
+          if (reciteSeconds <= 0) clearInterval(reciteTimerId);
+        }, 1000);
+
+        const finishRecite = () => {
+          clearInterval(reciteTimerId);
+          setTimeout(advanceQuestion, 600);
+        };
+
+        audio.addEventListener("ended", finishRecite, { once: true });
+        audio.play().catch(() => {
+          reciteTimerId = setInterval(() => {
+            reciteSeconds--;
+            document.getElementById("timerNum").textContent = Math.max(0, reciteSeconds);
+            if (reciteSeconds <= 0) {
+              clearInterval(reciteTimerId);
+              advanceQuestion();
+            }
+          }, 1000);
+        });
+      }, 650);
+    }
+
+    function advanceQuestion() {
+      clearAllTimers();
+      qIndex++;
+      turn = (turn + 1) % 2;
+      if (qIndex < questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
     }
 
     function showResults() {
-      clearTimers();
+      clearAllTimers();
       document.getElementById("gameScreen").style.display = "none";
       document.getElementById("resultScreen").style.display = "block";
 
@@ -698,7 +722,7 @@
     };
 
     document.getElementById("replayBtn").onclick = () => {
-      clearTimers();
+      clearAllTimers();
       document.getElementById("resultScreen").style.display = "none";
       document.getElementById("startScreen").style.display = "block";
     };
